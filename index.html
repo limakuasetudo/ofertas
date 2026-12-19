@@ -10,9 +10,18 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { background-color: #f0f2f5; color: #222; padding-bottom: 40px; }
 
-    header { background: linear-gradient(135deg, #0086ff, #005bb5); color: white; padding: 24px 15px; text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,0.15); }
+    header { background: linear-gradient(135deg, #0086ff, #005bb5); color: white; padding: 24px 15px 30px; text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,0.15); }
     header h1 { font-size: 24px; margin-bottom: 4px; }
     header p { font-size: 13px; opacity: 0.95; }
+
+    .btn-install { display: inline-block; margin-top: 12px; background: #ffe600; color: #222; border: none; padding: 9px 18px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.2); }
+    .btn-install:active { transform: scale(0.96); }
+
+    .modal-bg { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); z-index: 999; align-items: center; justify-content: center; padding: 15px; }
+    .modal-box { background: white; max-width: 400px; width: 100%; border-radius: 14px; padding: 20px; text-align: left; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+    .modal-box h3 { font-size: 17px; color: #005bb5; margin-bottom: 10px; }
+    .modal-box p { font-size: 13px; color: #333; margin-bottom: 10px; line-height: 1.4; }
+    .btn-close-modal { display: block; width: 100%; background: #0086ff; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; margin-top: 12px; }
 
     .search-box { max-width: 600px; margin: -18px auto 15px; padding: 0 15px; }
     .search-box input { width: 100%; padding: 14px 18px; border-radius: 30px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.12); font-size: 15px; outline: none; }
@@ -48,7 +57,18 @@
   <header>
     <h1>🛍️ Lima Kuase Tudo</h1>
     <p>As melhores ofertas da Magalu e Mercado Livre!</p>
+    <button class="btn-install" onclick="instalarApp()">📲 Baixar App no Celular / PC</button>
   </header>
+
+  <div class="modal-bg" id="modal-instalar" onclick="fecharModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <h3>📲 Como instalar o App</h3>
+      <p><strong>🤖 Android (Chrome):</strong><br>Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito e escolha <strong>"Adicionar à tela inicial"</strong> ou <strong>"Instalar aplicativo"</strong>.</p>
+      <p><strong>🍎 iPhone (Safari):</strong><br>Toque no ícone de <strong>Compartilhar</strong> (quadrado com seta para cima) na barra inferior e escolha <strong>"Adicionar à Tela de Início"</strong>.</p>
+      <p><strong>💻 Computador (Chrome / Edge):</strong><br>Clique no ícone de <strong>instalar (tela com seta)</strong> no canto direito da barra de endereço.</p>
+      <button class="btn-close-modal" onclick="fecharModal()">Entendi!</button>
+    </div>
+  </div>
 
   <div class="search-box">
     <input type="text" id="search-input" placeholder="🔍 Digite o nome ou número (ex: 01)..." onkeyup="filtrarProdutos()">
@@ -76,7 +96,7 @@
         icone: "💙",
         fundo: "bg-magalu",
         destaque: "Entrar na Loja Oficial",
-        urlCompleta: "https://www.magazinevoce.com.br/magazinelimakuasetudo/"
+        urlCompleta: "https://magazinevoce.com.br"
       },
       {
         codigo: "#02",
@@ -85,7 +105,7 @@
         icone: "💛",
         fundo: "bg-ml",
         destaque: "Ver Todas as Ofertas",
-        urlCompleta: "https://www.mercadolivre.com.br/social/limacicero/lists/8f0a4ed7-beb7-4b77-8218-291905b9295e?matt_tool=49925624&forceInApp=true"
+        urlCompleta: "https://mercadolivre.com.br"
       }
     ];
 
@@ -130,6 +150,27 @@
         return bateTexto && bateCategoria;
       });
       renderizarProdutos(filtrados);
+    }
+
+    let eventoInstalacao = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      eventoInstalacao = e;
+    });
+
+    function instalarApp() {
+      if (eventoInstalacao) {
+        eventoInstalacao.prompt();
+        eventoInstalacao.userChoice.then(() => {
+          eventoInstalacao = null;
+        });
+      } else {
+        document.getElementById('modal-instalar').style.display = 'flex';
+      }
+    }
+
+    function fecharModal() {
+      document.getElementById('modal-instalar').style.display = 'none';
     }
 
     renderizarProdutos(ofertas);
